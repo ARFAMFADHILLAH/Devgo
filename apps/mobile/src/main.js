@@ -1,2 +1,234 @@
-// DevGo Mobile App Entry Point
-console.log('DevGo Mobile App loaded');
+// DevGo Mobile App
+// Full UI: QR scan (native barcode scanner), WebView preview, history.
+
+const $ = (sel) => document.querySelector(sel);
+
+const views = {
+  scan: $("#view-scan"),
+  history: $("#view-history"),
+  preview: $("#view-preview"),
+};
+
+const frame = $("#preview-frame");
+const errorBanner = $("#preview-error");
+const controlBar = $("#control-bar");
+const bottomNav = $("#bottom-nav");
+const scanMsg = $("#scan-msg");
+
+const HISTORY_KEY = "devgo_history";
+const MAX_HISTORY = 10;
+
+let currentPayload = null;
+let hideTimer = null;
+
+/* ---------- views ---------- */
+
+function showView(name) {
+  Object.entries(views).forEach(([key, el]) => {
+    el.classList.toggle("active", key === name);
+  });
+  document.body.classList.toggle("previewing", name === "preview");
+  if (name !== "preview") {
+    frame.src = "about:blank";
+    errorBanner.classList.add("hidden");
+  }
+  if (name === "history") renderHistory();
+}
+
+document.querySelectorAll(".nav-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    showView(btn.dataset.view);
+  });
+});
+
+/* ---------- scan ---------- */
+
+function setScanMsg(text, type = "") {
+  scanMsg.textContent = text;
+  scanMsg.className = `msg ${type}`;
+}
+
+async function doScan() {
+  setScanMsg("Opening camera...");
+  try {
+    const scanner = window.__TAURI__?.barcodeScanner;
+    if (!scanner) {
+      setScanMsg("Scanner not available. Use manual input.", "error");
+      return;
+    }
+    const options = scanner.Format ? { formats: [scanner.Format.QRCode] } : {};
+    const result = await scanner.scan(options);
+    if (!result) return;
+    const text = typeof result === "string" ? result : result.text ?? result.value;
+    handlePayload(text);
+  } catch (err) {
+    const msg = String(err?.message ?? err);
+    if (/cancel/i.test(msg)) {
+      setScanMsg("Scan cancelled.");
+    } else {
+      setScanMsg(`Scan failed: ${msg}`, "error");
+    }
+  }
+}
+
+$("#btn-scan").addEventListener("click", doScan);
+
+$("#btn-open").addEventListener("click", () => {
+  const url = $("#manual-url").value.trim();
+  if (!url) {
+    setScanMsg("Enter a URL first.", "error");
+    return;
+  }
+  openUrl(url);
+});
+
+/* ---------- payload ---------- */
+
+function handlePayload(text) {
+  let payload;
+  try {
+    payload = JSON.parse(text);
+  } catch {
+    openUrl(text); // plain URL fallback
+    return;
+  }
+
+  if (payload.version !== 1 || payload.type !== "devgo-connection") {
+    setScanMsg("Not a DevGo QR code.", "error");
+    return;
+  }
+  if (payload.expiresAt && new Date(payload.expiresAt) < new Date()) {
+    setScanMsg("Session expired.", "error");
+    return;
+  }
+
+  currentPayload = payload;
+  saveHistory(payload);
+  openUrl(payload.url, payload);
+}
+
+let loadWatchdog = null;
+
+function openUrl(url, payload = currentPayload) {
+  showView("preview");
+  hideError();
+  clearTimeout(loadWatchdog);
+  loadWatchdog = setTimeout(() => {
+    showError("Cannot reach the preview server. Check that your phone and computer are on the same Wi-Fi.");
+  }, 12000);
+  frame.src = url;
+  scheduleHideControls();
+}
+
+/* ---------- history ---------- */
+
+function loadHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(HISTORY_KEY)) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(payload) {
+  const list = loadHistory().filter((h) => h.url !== payload.url);
+  list.unshift({
+    url: payload.url,
+    sessionId: payload.sessionId,
+    hostname: new URL(payload.url).hostname,
+    time: Date.now(),
+  });
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, MAX_HISTORY)));
+}
+
+function renderHistory() {
+  const list = loadHistory();
+  const ul = $("#history-list");
+  const empty = $("#history-empty");
+  ul.innerHTML = "";
+  empty.style.display = list.length ? "none" : "block";
+
+  list.forEach((item) => {
+    const li = document.createElement("li");
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.innerHTML = `<div class="host"></div><div class="time"></div>`;
+    meta.querySelector(".host").textContent = item.hostname || item.url;
+    meta.querySelector(".time").textContent = new Date(item.time).toLocaleString();
+
+    const del = document.createElement("button");
+    del.className = "del";
+    del.textContent = "✕";
+    del.addEventListener("click", (e) => {
+      e.stopPropagation();
+      localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify(loadHistory().filter((h) => h.url !== item.url))
+      );
+      renderHistory();
+    });
+
+    li.append(meta, del);
+    li.addEventListener("click", () => openUrl(item.url));
+    ul.appendChild(li);
+  });
+}
+
+$("#btn-clear").addEventListener("click", () => {
+  localStorage.removeItem(HISTORY_KEY);
+  renderHistory();
+});
+
+/* ---------- preview controls ---------- */
+
+function reloadFrame() {
+  if (!frame.src || frame.src === "about:blank") return;
+  frame.src = frame.src; // reassign to reload
+}
+
+function hideError() {
+  errorBanner.classList.add("hidden");
+}
+
+function showError(text) {
+  $("#preview-error-text").textContent = text;
+  errorBanner.classList.remove("hidden");
+}
+
+$("#btn-retry").addEventListener("click", () => {
+  hideError();
+  reloadFrame();
+});
+
+$("#ctl-back").addEventListener("click", () => showView("scan"));
+$("#ctl-close").addEventListener("click", () => showView("scan"));
+$("#ctl-reload").addEventListener("click", () => {
+  hideError();
+  reloadFrame();
+});
+$("#ctl-reconnect").addEventListener("click", () => {
+  hideError();
+  reloadFrame();
+  showError("Reconnected.");
+  setTimeout(hideError, 1500);
+});
+
+/* auto-hide control bar on tap */
+function scheduleHideControls() {
+  controlBar.classList.remove("hidden");
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => controlBar.classList.add("hidden"), 4000);
+}
+
+views.preview.addEventListener("click", (e) => {
+  if (e.target === frame) scheduleHideControls();
+});
+
+frame.addEventListener("load", () => {
+  clearTimeout(loadWatchdog);
+  hideError();
+});
+
+showView("scan");

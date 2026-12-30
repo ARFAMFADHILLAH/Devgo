@@ -9,7 +9,8 @@
     "build:apk": "tauri build --target aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.0.0"
+    "@tauri-apps/api": "^2.0.0",
+    "@tauri-apps/plugin-barcode-scanner": "^2.0.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.0.0",
