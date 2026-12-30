@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
+    "tauri": "tauri",
     "dev": "tauri dev",
     "build": "tauri build",
     "build:apk": "tauri build --target aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android"
