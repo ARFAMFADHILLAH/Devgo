@@ -97,14 +97,12 @@ flowchart LR
 devgo/
 │
 ├── apps/
-│   └── mobile/                 # Expo + React Native (TypeScript)
-│       ├── app/
-│       │   ├── scan.tsx        # QR Scanner screen
-│       │   ├── preview.tsx     # WebView preview with animated controls
-│       │   └── _layout.tsx     # Root layout + NativeWind provider
-│       ├── src/protocol.ts     # Local protocol validation
-│       ├── babel.config.js     # NativeWind babel plugin
-│       ├── tailwind.config.js  # Design tokens (shadcn-inspired)
+│   └── mobile/                 # Tauri v2 (Rust + Web Frontend)
+│       ├── src/                # Frontend UI & QR Scanner / WebView
+│       ├── src-tauri/          # Rust backend & mobile configuration
+│       │   ├── src/            # Rust source files
+│       │   ├── tauri.conf.json # Tauri configuration
+│       │   └── Cargo.toml      # Rust dependencies
 │       └── package.json
 │
 ├── packages/
@@ -151,15 +149,9 @@ devgo/
 ### Mobile (`apps/mobile`)
 | Teknologi | Versi | Kegunaan |
 |---|---|---|
-| Expo SDK | 58 | App framework |
-| Expo Router | 5.x | File-based routing |
-| React Native | 0.88 | Native rendering |
-| expo-camera | 58.x | QR code scanning |
-| react-native-webview | 13.x | Web preview |
-| NativeWind | 4.x | Tailwind CSS for RN |
-| React Native Reanimated | 3.x | 60fps animations |
-| Lucide React Native | 0.469 | Icons |
-| @react-native-async-storage/async-storage | 1.x | Session history persistence |
+| Tauri v2 | 2.x | Native mobile framework (Rust + WebView) |
+| Rust | 1.x | Core backend & mobile bridge |
+| HTML/CSS/JS | ESNext | Mobile UI & QR Scanner / Preview |
 
 ### Shared (`packages/protocol`, `packages/config`)
 - TypeScript types, validators, config parser

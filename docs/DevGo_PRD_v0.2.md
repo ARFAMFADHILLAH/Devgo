@@ -71,9 +71,9 @@ Kebutuhan pengguna:
 | CLI commands | Commander | Parsing perintah dan opsi |
 | Terminal UI | Chalk | Output terminal |
 | QR Code | qrcode-terminal | Menampilkan QR di terminal |
-| Mobile app | Expo + React Native | Aplikasi Android dan iOS |
-| QR scanner | Expo Camera | Membaca QR Code |
-| Web preview | react-native-webview | Menampilkan aplikasi web |
+| Mobile app | Tauri v2 (Rust + Web) | Aplikasi Android dan iOS berforma tinggi |
+| QR scanner | Tauri Mobile Plugin / Web API | Membaca QR Code |
+| Web preview | Tauri WebView | Menampilkan aplikasi web |
 | Shared protocol | TypeScript package | Skema sesi dan payload QR |
 | LAN discovery | Node.js network interfaces | Menemukan kandidat IPv4 |
 | Remote access | Secure tunnel provider | Opsional pada fase lanjutan |
@@ -253,7 +253,7 @@ Target angka performa ditentukan melalui benchmark MVP pada perangkat dan proyek
 ```text
 devgo/
 ├── apps/
-│   └── mobile/             # Expo + React Native
+│   └── mobile/             # Tauri v2 (Rust + Web Frontend)
 ├── packages/
 │   ├── cli/                # Node.js + TypeScript
 │   ├── protocol/           # QR schema dan session types
