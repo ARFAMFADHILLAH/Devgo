@@ -130,8 +130,33 @@ function handlePayload(text) {
 }
 
 let loadWatchdog = null;
+let previewWin = null;
 
 function openUrl(url, payload = currentPayload) {
+  // Prefer a dedicated native window: its top-level origin IS the local IP,
+  // which avoids Android's "local network" block on iframes from the app origin.
+  try {
+    const WebviewWindow = window.__TAURI__?.webviewWindow?.WebviewWindow;
+    if (WebviewWindow) {
+      if (previewWin) {
+        try { previewWin.close(); } catch { /* ignore */ }
+      }
+      previewWin = new WebviewWindow("preview", {
+        url,
+        title: "DevGo Preview",
+        fullscreen: true,
+        resizable: false,
+      });
+      previewWin.once("tauri://destroyed", () => {
+        previewWin = null;
+        showView("scan");
+      });
+      return;
+    }
+  } catch {
+    // fall through to iframe
+  }
+
   showView("preview");
   hideError();
   clearTimeout(loadWatchdog);
