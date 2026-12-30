@@ -19,30 +19,27 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-action@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
       - name: Install pnpm
         uses: pnpm/action-setup@v3
         with:
           version: 9
           run_install: false
 
-      - name: Setup Node.js
-        uses: setup-node@v4
-        with:
-          node-version: 18
-          cache: 'pnpm'
+      - name: Install pnpm dependencies
+        run: pnpm install
 
-      - name: Install EAS CLI Globally
-        run: npm install -g eas-cli
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile=false
-
-      - name: Build Android APK with EAS
-        working-directory: apps/mobile
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: |
-          eas build --platform android --profile preview --non-interactive --local || eas build --platform android --profile preview --non-interactive
+      - name: Build Tauri Android
+        run: pnpm --filter mobile tauri android build
 
       - name: Find APK
         id: find_apk
