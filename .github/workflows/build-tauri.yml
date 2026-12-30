@@ -71,14 +71,6 @@ jobs:
           cd apps/mobile
           npx tauri android init --ci
 
-      - name: Generate tauri.settings.gradle via cargo tauri build
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
-          ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
-        run: |
-          cd apps/mobile/src-tauri
-          cargo tauri build --target aarch64-linux-android 2>&1 | tail -50
-
       - name: Build Tauri Android APK
         env:
           ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
