@@ -67,13 +67,13 @@ jobs:
         env:
           ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
           ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
-        run: pnpm --filter mobile tauri android init --ci
+        run: cd apps/mobile && npx tauri android init --ci
 
       - name: Build Tauri Android APK
         env:
           ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
           ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
-        run: pnpm --filter mobile tauri android build -- --apk
+        run: cd apps/mobile && npx tauri android build -- --apk
 
       - name: Find APK
         id: find_apk
