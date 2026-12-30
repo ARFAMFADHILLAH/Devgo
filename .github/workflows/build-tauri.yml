@@ -82,11 +82,10 @@ jobs:
       - name: Find APK
         id: find_apk
         run: |
-          APK_DIR="apps/mobile/src-tauri/gen/android/app/build/outputs/apk/debug"
-          APK_PATH=$(find "$APK_DIR" -type f -name "*.apk" | head -n 1)
+          APK_PATH=$(find apps/mobile/src-tauri/gen/android/app/build/outputs/apk -type f -name "app-universal-debug.apk" | head -n 1)
           echo "APK_PATH: $APK_PATH"
           if [ -z "$APK_PATH" ]; then
-            echo "Debug APK not found in $APK_DIR"
+            echo "Universal debug APK not found"
             echo "All APK files found:"
             find apps/mobile -type f -name "*.apk" 2>/dev/null || echo "None"
             exit 1
