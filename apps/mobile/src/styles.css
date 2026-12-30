@@ -191,6 +191,17 @@ body.previewing .bottom-nav, body.previewing .app-bar { display: none; }
   animation: spin .8s linear infinite;
 }
 
+/* ===== Debug panel ===== */
+.debug {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 99;
+  max-height: 130px; overflow: auto; margin: 0;
+  background: rgba(0,0,0,.85); color: #86efac;
+  font: 11px/1.5 monospace; padding: 8px 10px;
+  white-space: pre-wrap; word-break: break-all;
+  border-top: 1px solid rgba(134,239,172,.3);
+}
+.debug:empty { display: none; }
+
 /* ===== Animations ===== */
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

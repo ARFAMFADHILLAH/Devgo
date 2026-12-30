@@ -3,6 +3,16 @@
 
 const $ = (sel) => document.querySelector(sel);
 
+/* ---------- debug log ---------- */
+const dbg = $("#debug");
+function dlog(msg) {
+  if (!dbg) return;
+  dbg.textContent += msg + "\n";
+  dbg.scrollTop = dbg.scrollHeight;
+}
+window.addEventListener("error", (e) => dlog("ERR: " + e.message));
+window.addEventListener("unhandledrejection", (e) => dlog("REJ: " + (e.reason?.message ?? e.reason)));
+
 const views = {
   scan: $("#view-scan"),
   history: $("#view-history"),
@@ -38,6 +48,8 @@ function toggleTheme() {
 }
 initTheme();
 $("#btn-theme").addEventListener("click", toggleTheme);
+
+dlog("TAURI keys: " + Object.keys(window.__TAURI__ || {}).join(", "));
 
 let currentPayload = null;
 let hideTimer = null;
@@ -101,6 +113,7 @@ async function doScan() {
     try {
       const raw = typeof result === "string" ? result : JSON.stringify(result);
       console.log("scan result:", raw);
+      dlog("scan raw: " + String(raw).slice(0, 120));
       setScanMsg("raw: " + String(raw).slice(0, 80));
     } catch { /* ignore */ }
     const text =
@@ -167,15 +180,19 @@ let loadWatchdog = null;
 let previewWin = null;
 
 function openInBrowser(url) {
+  dlog("openInBrowser: " + url);
   try {
     const opener = window.__TAURI__?.opener;
+    dlog("opener? " + Boolean(opener?.openUrl));
     if (opener?.openUrl) {
       opener.openUrl(url, { openWith: "browser" });
       return true;
     }
-  } catch { /* ignore */ }
+  } catch (err) {
+    dlog("opener ERR: " + String(err?.message ?? err));
+  }
   // Last resort: plain window.open
-  try { window.open(url, "_blank"); return true; } catch { return false; }
+  try { window.open(url, "_blank"); return true; } catch (err) { dlog("window.open ERR: " + String(err?.message ?? err)); return false; }
 }
 
 $("#btn-browser").addEventListener("click", () => {
@@ -189,10 +206,12 @@ $("#btn-browser").addEventListener("click", () => {
 
 function openUrl(url, payload = currentPayload) {
   currentPayload = payload || currentPayload;
+  dlog("openUrl: " + url);
   // Prefer a dedicated native window: its top-level origin IS the local IP,
   // which avoids Android's "local network" block on iframes from the app origin.
   try {
     const WebviewWindow = window.__TAURI__?.webviewWindow?.WebviewWindow;
+    dlog("WebviewWindow? " + Boolean(WebviewWindow));
     if (WebviewWindow) {
       if (previewWin) {
         try { previewWin.close(); } catch { /* ignore */ }
