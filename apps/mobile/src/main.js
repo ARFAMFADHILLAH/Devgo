@@ -97,8 +97,15 @@ async function doScan() {
     }
     const options = scanner.Format ? { formats: [scanner.Format.QRCode] } : {};
     const result = await scanner.scan(options);
-    if (!result) return;
-    const text = typeof result === "string" ? result : result.text ?? result.value;
+    const text =
+      typeof result === "string"
+        ? result
+        : result?.text ?? result?.value ?? result?.rawValue ?? result?.displayValue ?? "";
+    if (!text) {
+      setScanMsg("No QR detected. Try again or use manual input.");
+      return;
+    }
+    setScanMsg("QR read: " + text.slice(0, 60), "ok");
     handlePayload(text);
   } catch (err) {
     const msg = String(err?.message ?? err);
