@@ -97,12 +97,18 @@ async function doScan() {
     }
     const options = scanner.Format ? { formats: [scanner.Format.QRCode] } : {};
     const result = await scanner.scan(options);
+    // Debug: surface the raw shape so we can fix parsing.
+    try {
+      const raw = typeof result === "string" ? result : JSON.stringify(result);
+      console.log("scan result:", raw);
+      setScanMsg("raw: " + String(raw).slice(0, 80));
+    } catch { /* ignore */ }
     const text =
       typeof result === "string"
         ? result
-        : result?.text ?? result?.value ?? result?.rawValue ?? result?.displayValue ?? "";
+        : result?.text ?? result?.value ?? result?.rawValue ?? result?.displayValue ?? result?.data ?? result?.rawText ?? "";
     if (!text) {
-      setScanMsg("No QR detected. Try again or use manual input.");
+      setScanMsg("No QR detected. Try again or use manual input.", "error");
       return;
     }
     setScanMsg("QR read: " + text.slice(0, 60), "ok");
@@ -160,7 +166,29 @@ function handlePayload(text) {
 let loadWatchdog = null;
 let previewWin = null;
 
+function openInBrowser(url) {
+  try {
+    const opener = window.__TAURI__?.opener;
+    if (opener?.openUrl) {
+      opener.openUrl(url, { openWith: "browser" });
+      return true;
+    }
+  } catch { /* ignore */ }
+  // Last resort: plain window.open
+  try { window.open(url, "_blank"); return true; } catch { return false; }
+}
+
+$("#btn-browser").addEventListener("click", () => {
+  const url = $("#manual-url").value.trim() || currentPayload?.url;
+  if (!url) {
+    setScanMsg("Enter a URL first.", "error");
+    return;
+  }
+  if (!openInBrowser(url)) setScanMsg("Could not open browser.", "error");
+});
+
 function openUrl(url, payload = currentPayload) {
+  currentPayload = payload || currentPayload;
   // Prefer a dedicated native window: its top-level origin IS the local IP,
   // which avoids Android's "local network" block on iframes from the app origin.
   try {
@@ -181,7 +209,8 @@ function openUrl(url, payload = currentPayload) {
       });
       return;
     }
-  } catch {
+  } catch (err) {
+    setScanMsg("Preview window failed: " + String(err?.message ?? err), "error");
     // fall through to iframe
   }
 
