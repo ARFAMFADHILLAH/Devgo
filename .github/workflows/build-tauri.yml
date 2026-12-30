@@ -71,20 +71,22 @@ jobs:
           cd apps/mobile
           npx tauri android init --ci
 
-      - name: Build Tauri Android APK
+      - name: Build Tauri Android APK (debug, signed with debug key)
         env:
           ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
           ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
         run: |
           cd apps/mobile
-          npx tauri android build
+          npx tauri android build --debug --apk
 
       - name: Find APK
         id: find_apk
         run: |
-          APK_PATH=$(find apps/mobile -type f -name "*.apk" | head -n 1)
+          APK_DIR="apps/mobile/src-tauri/gen/android/app/build/outputs/apk/debug"
+          APK_PATH=$(find "$APK_DIR" -type f -name "*.apk" | head -n 1)
           echo "APK_PATH: $APK_PATH"
           if [ -z "$APK_PATH" ]; then
+            echo "Debug APK not found in $APK_DIR"
             echo "All APK files found:"
             find apps/mobile -type f -name "*.apk" 2>/dev/null || echo "None"
             exit 1
