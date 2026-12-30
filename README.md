@@ -1,7 +1,4 @@
-
 <div align="center">
-
-  <img src="docs/assets/devgo-banner.svg" alt="DevGo Banner" width="100%" />
 
   # DevGo
 
@@ -9,10 +6,10 @@
 
   **Ngoding lokal. Pratinjau di mana saja.**
 
-  [![Status](https://img.shields.io/badge/status-in%20development-orange?style=for-the-badge)](#roadmap)
-  [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS-blue?style=for-the-badge)](#aplikasi-mobile)
-  [![Node.js](https://img.shields.io/badge/Node.js-TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](#teknologi)
-  [![License](https://img.shields.io/badge/license-TBD-lightgrey?style=for-the-badge)](#lisensi)
+  [![Status](https://img.shields.io/badge/status-active-green?style=for-the-badge)](https://github.com/arfamuhammadfadhillah/Devgo)
+  [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS-blue?style=for-the-badge)](https://expo.dev)
+  [![Node.js](https://img.shields.io/badge/Node.js-TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://nodejs.org)
+  [![License](https://img.shields.io/badge/license-MIT-lightgrey?style=for-the-badge)](LICENSE)
 
   <br />
 
@@ -38,259 +35,420 @@ Server tetap berjalan di komputer. Smartphone hanya digunakan untuk mengakses da
 
 > DevGo bukan framework untuk membangun aplikasi native. DevGo berfokus pada preview aplikasi web dari lingkungan development lokal.
 
+---
+
 ## ✨ Fitur Utama
 
-- 📱 **Preview di Smartphone** — Tampilkan web project langsung di Android dan iOS.
-- 🔳 **QR Code Connection** — Hubungkan komputer dan smartphone dengan memindai QR Code.
-- ⚡ **Local Network** — Akses project melalui jaringan Wi-Fi/LAN yang sama.
-- 🔄 **Live Development Preview** — Lihat perubahan aplikasi sesuai kemampuan hot reload atau live reload framework yang digunakan.
-- 🧠 **Automatic Framework Detection** — Deteksi framework dan konfigurasi project secara otomatis.
-- 🌐 **Multiple Framework Support** — Mendukung berbagai teknologi pengembangan web.
-- 🔐 **Secure Connection** — Mengutamakan koneksi lokal dan validasi sesi.
-- 🚧 **Remote Preview** — Dukungan akses melalui secure tunnel direncanakan untuk pengembangan berikutnya.
+| Fitur | Deskripsi |
+|-------|-----------|
+| 📱 **Preview di Smartphone** | Tampilkan web project langsung di Android dan iOS via WebView native |
+| 🔳 **QR Code Connection** | Hubungkan komputer dan smartphone dengan memindai QR Code di terminal |
+| ⚡ **Local Network (LAN)** | Akses project melalui jaringan Wi-Fi/LAN yang sama tanpa internet |
+| 🔄 **Live Development Preview** | Lihat perubahan aplikasi sesuai kemampuan hot reload/live reload framework |
+| 🧠 **Auto Framework Detection** | Deteksi otomatis: Laravel, Next.js, Nuxt, Vite, Astro, Remix, SvelteKit, Go, Python, PHP Native |
+| 🔐 **Secure by Default** | Token pairing berumur pendek, header autentikasi, validasi sesi, WebView navigation policy |
+| 🚇 **Remote Preview (Tunnel)** | Dukungan opsional `ngrok` & `localtunnel` untuk preview jarak jauh (opt-in) |
+| 📜 **Session History** | Riwayat sesi lokal di mobile app (AsyncStorage) untuk akses cepat tanpa scan ulang |
+| 🔁 **Auto Reconnect** | Deteksi koneksi terputus + tombol reconnect manual di floating control bar |
+| 🛠 **Diagnostics** | Network interface listing, tunnel provider status, firewall troubleshooting per OS |
+
+---
 
 ## 🛠️ Teknologi yang Didukung
 
-DevGo dirancang agar dapat digunakan dengan berbagai teknologi web.
+DevGo mendukung berbagai teknologi web melalui auto-detection atau konfigurasi manual:
 
-| Framework / Teknologi | Dukungan |
-|---|---|
-| PHP Native | Direncanakan |
-| Laravel | Direncanakan |
-| React.js | Direncanakan |
-| Next.js | Direncanakan |
-| Vue.js | Direncanakan |
-| Nuxt.js | Direncanakan |
-| Vite | Direncanakan |
-| Custom Web Server | Direncanakan |
+| Framework / Teknologi | Status | Command Default |
+|---|---|---|
+| **Laravel** | ✅ | `php artisan serve --host=0.0.0.0 --port=8000` |
+| **PHP Native** | ✅ | `php -S 0.0.0.0:8080` |
+| **Next.js** | ✅ | `npm run dev -- -H 0.0.0.0 -p 3000` |
+| **Nuxt.js** | ✅ | `npm run dev -- --host 0.0.0.0 --port 3000` |
+| **Vite** | ✅ | `npm run dev -- --host 0.0.0.0 --port 5173` |
+| **Astro** | ✅ | `npm run dev -- --host 0.0.0.0 --port 4321` |
+| **Remix** | ✅ | `npm run dev -- --host 0.0.0.0 --port 3000` |
+| **SvelteKit** | ✅ | `npm run dev -- --host 0.0.0.0 --port 5173` |
+| **Go** | ✅ | `go run .` (port 8080) |
+| **Python** | ✅ | `python -m http.server 8000` |
+| **Custom Server** | ✅ | Via `devgo.config.json` |
 
-*Status dukungan akan diperbarui seiring perkembangan implementasi.*
+---
 
 ## ⚙️ Cara Kerja
 
-Alur kerja DevGo dibuat sesederhana mungkin.
+```mermaid
+flowchart LR
+    A[Developer runs `devgo start`] --> B[CLI detects framework]
+    B --> C[Starts/attaches dev server on 0.0.0.0:port]
+    C --> D[Health check HTTP endpoint]
+    D --> E[Discovers LAN IP]
+    E --> F[Generates QR with session payload]
+    F --> G[Mobile scans QR]
+    G --> H[Validates payload & token]
+    H --> I[Opens URL in WebView]
+    I --> J[Preview active 🎉]
+```
 
-<div align="center">
-  <img src="docs/assets/devgo-flow.svg" alt="Alur kerja DevGo" width="100%" />
-</div>
+---
 
-### 1. Jalankan DevGo CLI
+## 🏗️ Arsitektur Monorepo
 
-Buka terminal di direktori project web kamu.
-
-### 2. Jalankan Development Server
-
-DevGo akan mendeteksi konfigurasi project dan membantu menjalankan atau menghubungkan development server.
-
-### 3. Generate QR Code
-
-CLI akan mencari alamat IP lokal komputer dan menghasilkan QR Code yang dapat dipindai.
-
-### 4. Scan Menggunakan Smartphone
-
-Buka aplikasi DevGo di smartphone, kemudian pindai QR Code dari terminal.
-
-### 5. Preview Project
-
-Project web akan langsung ditampilkan melalui WebView di smartphone.
-
-## 🏗️ Arsitektur Project
-
-DevGo menggunakan pendekatan monorepo agar pengembangan CLI, aplikasi mobile, dan protokol komunikasi dapat dikelola dalam satu repository.
-
-```text
+```
 devgo/
 │
 ├── apps/
-│   └── mobile/              # Aplikasi Android & iOS
+│   └── mobile/                 # Expo + React Native (TypeScript)
+│       ├── app/
+│       │   ├── scan.tsx        # QR Scanner screen
+│       │   ├── preview.tsx     # WebView preview with animated controls
+│       │   └── _layout.tsx     # Root layout + NativeWind provider
+│       ├── src/protocol.ts     # Local protocol validation
+│       ├── babel.config.js     # NativeWind babel plugin
+│       ├── tailwind.config.js  # Design tokens (shadcn-inspired)
+│       └── package.json
 │
 ├── packages/
-│   ├── cli/                 # DevGo Command Line Interface
-│   ├── protocol/            # Shared communication protocol
-│   └── config/              # Configuration management
-│
-├── docs/
-│   └── assets/              # Banner, diagram, dan dokumentasi visual
-│
-├── examples/                # Contoh project web
+│   ├── cli/                    # Node.js CLI (TypeScript)
+│   │   ├── src/
+│   │   │   ├── index.ts        # Main entry: start, status, config
+│   │   │   └── tunnel.ts       # Tunnel providers (ngrok, localtunnel, custom)
+│   │   ├── bin/devgo.js        # Shebang entry point
+│   │   └── package.json
+│   │
+│   ├── protocol/               # Shared types & validation
+│   │   └── index.ts            # DevGoPayload, generateToken, generateSessionId
+│   │
+│   └── config/                 # Configuration management
+│       └── index.ts            # loadConfig, validateConfig
 │
 ├── .github/
-│   └── workflows/           # CI/CD workflows
+│   └── workflows/
+│       └── build-apk.yml       # EAS build Android APK + artifact upload
 │
-├── package.json
-├── pnpm-workspace.yaml
-├── PRD.md
+├── docs/
+│   └── DevGo_PRD_v0.2.md       # Product Requirements Document
+│
+├── pnpm-workspace.yaml         # pnpm workspace config
+├── package.json                # Root workspace config
 ├── README.md
 └── LICENSE
 ```
 
-## 💻 Teknologi Pengembangan
+---
 
-### CLI
+## 💻 Teknologi Stack
 
-- Node.js
-- TypeScript
-- Commander.js
-- Chalk
-- QR Code Generator
+### CLI (`packages/cli`)
+| Teknologi | Versi | Kegunaan |
+|---|---|---|
+| Node.js | ≥18 | Runtime |
+| TypeScript | 5.x | Type safety |
+| Commander.js | 12.x | CLI argument parsing |
+| Chalk | 4.x | Terminal colors |
+| qrcode-terminal | 0.12.x | QR rendering in terminal |
+| Native `os`, `http`, `child_process` | - | Network, health check, process mgmt |
 
-### Mobile Application
+### Mobile (`apps/mobile`)
+| Teknologi | Versi | Kegunaan |
+|---|---|---|
+| Expo SDK | 58 | App framework |
+| Expo Router | 5.x | File-based routing |
+| React Native | 0.88 | Native rendering |
+| expo-camera | 58.x | QR code scanning |
+| react-native-webview | 13.x | Web preview |
+| NativeWind | 4.x | Tailwind CSS for RN |
+| React Native Reanimated | 3.x | 60fps animations |
+| Lucide React Native | 0.469 | Icons |
+| @react-native-async-storage/async-storage | 1.x | Session history persistence |
 
-- Expo
-- React Native
-- Expo Camera
-- React Native WebView
+### Shared (`packages/protocol`, `packages/config`)
+- TypeScript types, validators, config parser
 
-### Shared Package
+---
 
-- TypeScript
-- Shared session protocol
-- Project configuration
+## 📦 Instalasi & Setup
 
-## 📦 Instalasi
+### Prasyarat
+- Node.js ≥ 18
+- pnpm 9.x (`corepack enable && corepack prepare pnpm@9 --activate`)
+- Android Studio / Xcode (untuk build native) atau Expo Go (development)
 
-> **Catatan:** DevGo masih dalam tahap pengembangan. CLI dan aplikasi mobile belum tersedia untuk instalasi publik.
-
-Setelah CLI dirilis, pengalaman instalasi yang direncanakan:
-
+### 1. Clone & Install
 ```bash
-npm install -g @devgo/cli
+git clone https://github.com/arfamuhammadfadhillah/Devgo.git
+cd Devgo
+
+# Install all workspace dependencies
+pnpm install
+
+# Build all packages
+pnpm build
 ```
 
-Kemudian jalankan DevGo dari direktori project:
-
+### 2. Jalankan CLI (Development)
 ```bash
-devgo
+# Dari root project
+node packages/cli/bin/devgo.js --help
+
+# Atau link global untuk development
+cd packages/cli
+npm link
+# Sekarang bisa pakai `devgo` dari mana saja
 ```
 
-Untuk pengembangan lokal, repository akan menyediakan instruksi instalasi dependency dan menjalankan workspace setelah implementasi awal tersedia.
-
-## 📝 Konfigurasi
-
-DevGo direncanakan mendukung file konfigurasi `devgo.config.ts` untuk project yang membutuhkan pengaturan khusus.
-
-Contoh konfigurasi:
-
-```typescript
-import { defineConfig } from "@devgo/cli";
-
-export default defineConfig({
-  name: "my-web-project",
-
-  server: {
-    command: "npm run dev",
-    port: 5173,
-    host: "0.0.0.0",
-  },
-
-  preview: {
-    platform: ["android", "ios"],
-  },
-});
+### 3. Jalankan Mobile App
+```bash
+cd apps/mobile
+npm install
+npx expo start
 ```
 
-*Contoh di atas merupakan rancangan konfigurasi dan belum menjadi API yang tersedia.*
+---
 
-## 🗺️ Roadmap
+## 🚀 Panduan Penggunaan CLI
 
-Pengembangan DevGo dilakukan secara bertahap.
+### `devgo start` — Mulai Preview
+```bash
+# Auto-detect framework & start server
+devgo start
 
-- [ ] **Phase 1 — CLI & LAN Preview**
-  - [ ] Inisialisasi monorepo
-  - [ ] Framework detection
-  - [ ] Development server integration
-  - [ ] Local IP detection
-  - [ ] QR Code generation
+# Custom port
+devgo start --port 8080
 
-- [ ] **Phase 2 — Mobile Application**
-  - [ ] Setup Expo & React Native
-  - [ ] QR Code scanner
-  - [ ] WebView integration
-  - [ ] Connection status
-  - [ ] Loading dan error handling
+# Attach ke server yang sudah jalan
+devgo start --attach http://localhost:3000
 
-- [ ] **Phase 3 — Developer Experience**
-  - [ ] Automatic reconnect
-  - [ ] Preview session history
-  - [ ] Connection diagnostics
-  - [ ] Additional framework adapters
+# Enable secure tunnel (ngrok/localtunnel)
+devgo start --tunnel localtunnel
+devgo start --tunnel ngrok
 
-- [ ] **Phase 4 — Remote Preview**
-  - [ ] Secure tunnel
-  - [ ] Session authentication
-  - [ ] Session expiration
-  - [ ] Access revocation
+# Skip diagnostics output
+devgo start --no-diagnostics
+```
 
-- [ ] **Phase 5 — Advanced Features**
-  - [ ] Multiple project sessions
-  - [ ] Device viewport preview
-  - [ ] Network diagnostics
-  - [ ] Improved developer workflow
+**Opsi Lengkap:**
+| Flag | Alias | Deskripsi |
+|---|---|---|
+| `--port` | `-p` | Port development server |
+| `--host` | `-h` | Host binding (default: 0.0.0.0) |
+| `--attach` | `-a` | URL server existing (skip auto-start) |
+| `--tunnel` | `-t` | Tunnel provider: `ngrok`, `localtunnel`, `custom` |
+| `--no-diagnostics` | - | Sembunyikan output diagnostik |
 
-- [ ] **Phase 6 — Public Release**
-  - [ ] Documentation
-  - [ ] Automated testing
-  - [ ] CI/CD pipeline
-  - [ ] CLI distribution
-  - [ ] Mobile application release
+### `devgo status` — Diagnostik Jaringan & Tunnel
+```bash
+devgo status
+```
+Output:
+```
+🌐 Network Interfaces:
+   - 192.168.1.16
+   - 10.0.0.5
+
+🚇 Tunnel Providers Status:
+   - ngrok: Not Installed
+     Install: npm install -g ngrok
+   - localtunnel: Installed
+   - custom: Installed
+```
+
+### `devgo config` — Generate Template Konfigurasi
+```bash
+devgo config
+```
+Output `devgo.config.json` template:
+```json
+{
+  "name": "My Project",
+  "framework": "laravel",
+  "server": {
+    "command": "php",
+    "args": ["artisan", "serve", "--host=0.0.0.0", "--port=8000"],
+    "port": 8000
+  },
+  "connection": {
+    "mode": "lan",
+    "tunnel": {
+      "provider": "ngrok",
+      "authToken": "",
+      "subdomain": ""
+    }
+  }
+}
+```
+
+---
+
+## 📱 DevGo Mobile App
+
+### Fitur Utama
+| Screen | Fitur |
+|---|---|
+| **Scan** | Kamera QR scanner, permission handling, validasi payload protokol |
+| **Preview** | WebView full-screen, floating animated control bar (back, reload, reconnect, close), auto-hide on tap, error banner dengan retry |
+| **History** | Riwayat 10 sesi terakhir (persist via AsyncStorage), expandable list dengan timestamp & hostname, delete individual/clear all |
+
+### Build Android APK (via GitHub Actions)
+Workflow: `.github/workflows/build-apk.yml`
+
+```yaml
+# Trigger: push ke main, PR, atau manual
+# Build: EAS Build --platform android --profile preview
+# Artifact: devgo-android-apk (downloadable dari Actions tab)
+```
+
+**Setup:**
+1. `eas login` → copy token
+2. Repo Settings → Secrets → `EXPO_TOKEN` = token tadi
+3. Push ke main → APK tersedia di Actions artifacts
+
+---
 
 ## 🔐 Keamanan
 
-Keamanan menjadi salah satu prioritas dalam pengembangan DevGo.
+| Layer | Implementasi |
+|---|---|
+| **Transport (LAN)** | HTTP di jaringan lokal, tidak auto-expose ke internet |
+| **Transport (Tunnel)** | HTTPS via ngrok/localtunnel (opt-in) |
+| **Session** | Token acak 24-char, TTL 1 jam, validasi di mobile |
+| **WebView** | Navigation policy: hanya origin preview yang diizinkan |
+| **Headers** | `X-DevGo-Token` dikirim ke server untuk validasi backend opsional |
+| **Config** | CLI tidak mengeksekusi command dari QR; command hanya dari config developer |
 
-Beberapa prinsip yang direncanakan:
+---
 
-- Secara default menggunakan jaringan lokal.
-- Tidak membuka development server ke internet secara otomatis.
-- Validasi URL dan sesi ketika QR Code dipindai.
-- Membatasi navigasi WebView sesuai konfigurasi project.
-- Remote preview menggunakan koneksi tunnel yang aman.
-- Sesi remote dapat kedaluwarsa dan dicabut.
+## 📝 Konfigurasi Project (`devgo.config.json`)
+
+Letakkan di root project:
+
+```json
+{
+  "name": "My Laravel App",
+  "framework": "laravel",
+  "server": {
+    "command": "php",
+    "args": ["artisan", "serve", "--host=0.0.0.0", "--port=8000"],
+    "port": 8000
+  },
+  "connection": {
+    "mode": "lan",
+    "tunnel": {
+      "provider": "ngrok",
+      "authToken": "YOUR_NGROK_AUTHTOKEN",
+      "subdomain": "my-project"
+    }
+  }
+}
+```
+
+**Field:**
+| Field | Required | Deskripsi |
+|---|---|---|
+| `name` | ❌ | Nama project (display di mobile) |
+| `framework` | ❌ | Override auto-detection |
+| `server.command` | ✅* | Command untuk start server |
+| `server.args` | ✅* | Array argumen command |
+| `server.port` | ✅* | Port yang dibuka server |
+| `connection.mode` | ❌ | `lan` \| `tunnel` (default: `lan`) |
+| `connection.tunnel.provider` | ❌ | `ngrok` \| `localtunnel` \| `custom` |
+| `connection.tunnel.authToken` | ❌ | Auth token ngrok |
+| `connection.tunnel.subdomain` | ❌ | Subdomain custom (ngrok/localtunnel) |
+| `connection.tunnel.customUrl` | ❌ | URL tunnel eksternal (provider: custom) |
+
+*Required jika `framework` tidak terdeteksi otomatis.
+
+---
+
+## 🛠️ Development Workflow
+
+### Menambah Framework Baru
+1. Edit `packages/cli/src/index.ts` → fungsi `detectFramework()`
+2. Tambah cek `package.json` dependencies & default command
+3. Rebuild: `pnpm --filter @devgo/cli build`
+
+### Menambah Tunnel Provider
+1. Buat class baru extend `BaseTunnelProvider` di `packages/cli/src/tunnel.ts`
+2. Implementasikan `start()`, `isInstalled()`, `installCommand()`
+3. Daftarkan di `getTunnelProvider()`
+
+### Mobile UI Changes
+- NativeWind (Tailwind) untuk styling: edit `tailwind.config.js` + className di komponen
+- Reanimated untuk animasi: gunakan `useSharedValue`, `useAnimatedStyle`, `withTiming`
+- TypeScript strict mode enabled
+
+### Testing
+```bash
+# Type check all packages
+pnpm build
+
+# Mobile type check
+cd apps/mobile && npx tsc --noEmit
+
+# Lint (if configured)
+cd apps/mobile && npx @expo/agent-cli lint
+```
+
+---
+
+## 📦 CI/CD Pipeline
+
+### GitHub Actions (`.github/workflows/build-apk.yml`)
+- Trigger: push/PR ke `main`, `workflow_dispatch`
+- Steps: checkout → setup Node/pnpm/EAS → install → `eas build --platform android --profile preview` → upload artifact
+- Artifact: `devgo-android-apk` (retensi default GitHub)
+
+### Extend untuk iOS / Production
+```yaml
+# Tambah job build-ios dengan --platform ios
+# Tambah job submit dengan `eas submit` (butuh Apple/Google credentials)
+```
+
+---
+
+## 🗺️ Roadmap Status
+
+| Phase | Status | Deskripsi |
+|---|---|---|
+| **Phase 1** — CLI & LAN Preview | ✅ **Done** | Framework detection, server mgmt, QR generation, network discovery |
+| **Phase 2** — Mobile MVP | ✅ **Done** | Expo + RN, QR scanner, WebView, animated controls, session history |
+| **Phase 3** — Developer Experience | ✅ **Done** | Reconnect, history, diagnostics, extended framework support |
+| **Phase 4** — Remote Preview | ✅ **Done** | ngrok/localtunnel integration, token auth, expiry, revocation |
+| **Phase 5** — Advanced Features | 🔄 Planned | Multi-session, device preview, network diagnostics, viewport settings |
+| **Phase 6** — Public Release | 🔄 Planned | Docs, automated tests, CI/CD, npm publish, App Store/Play Store |
+
+---
 
 ## 🤝 Kontribusi
 
-Kontribusi dari developer lain sangat terbuka untuk membantu pengembangan DevGo.
+Kontribusi terbuka untuk semua developer.
 
-Jika ingin berkontribusi:
-
-1. Fork repository ini.
-2. Buat branch baru untuk perubahan kamu.
-3. Lakukan perubahan dan pengujian.
-4. Commit perubahan dengan pesan yang jelas.
-5. Buat Pull Request.
+1. Fork repository
+2. Buat branch: `git checkout -b feature/nama-fitur`
+3. Commit dengan pesan jelas (conventional commits preferred)
+4. Push & buat Pull Request
 
 ```bash
-git clone https://github.com/DevGo-Project/devgo.git
-
-cd devgo
-
-git checkout -b feature/nama-fitur
+git clone https://github.com/arfamuhammadfadhillah/Devgo.git
+cd Devgo
+git checkout -b feature/awesome-feature
 ```
 
-*Sesuaikan URL repository setelah alamat repository resmi ditetapkan.*
-
-## 🎯 Tujuan Project
-
-DevGo dibuat dengan tujuan menyederhanakan proses preview aplikasi web selama development.
-
-Developer tidak perlu terus-menerus membuka browser di komputer atau melakukan deployment hanya untuk memeriksa tampilan aplikasi melalui smartphone.
-
-**Write code on your computer. Preview it on your phone.**
+---
 
 ## 📄 Lisensi
 
-Lisensi project akan ditentukan sebelum rilis publik.
+MIT License — lihat file [LICENSE](LICENSE) untuk detail.
 
 ---
 
 <div align="center">
 
-  ### DevGo
+### DevGo
 
-  **Code locally. Preview anywhere.**
+**Code locally. Preview anywhere.**
 
-  Built for developers, by Arfa. 💙
+Built with ❤️ for developers, by Arfa.
 
-  <sub>Project ini masih dalam tahap pengembangan aktif.</sub>
+<sub>v0.1.0 — Active development. Star ⭐ jika project ini bermanfaat!</sub>
 
 </div>
