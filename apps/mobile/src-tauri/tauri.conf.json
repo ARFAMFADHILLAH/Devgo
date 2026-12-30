@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "identifier": "com.devgo.mobile",
   "build": {
-    "frontendDist": "../src"
+    "frontendDist": "../src",
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build"
   },
   "app": {
     "windows": [

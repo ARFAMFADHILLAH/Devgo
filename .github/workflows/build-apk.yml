@@ -9,8 +9,13 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v2
@@ -22,14 +27,16 @@ jobs:
         with:
           node-version: 18
           cache: 'pnpm'
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install dependencies
         run: pnpm install
 
-      - name: Build APK
+      - name: Build Android APK
         working-directory: ./apps/mobile
-        run: pnpm run build:apk
+        run: pnpm tauri android build --release
+        env:
+          # Pastikan npm/pnpm resolver path ditemukan
+          PATH: ${{ github.workspace }}/node_modules/.bin:$PATH
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
