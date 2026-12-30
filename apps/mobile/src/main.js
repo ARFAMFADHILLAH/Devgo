@@ -16,7 +16,28 @@ const bottomNav = $("#bottom-nav");
 const scanMsg = $("#scan-msg");
 
 const HISTORY_KEY = "devgo_history";
+const THEME_KEY = "devgo_theme";
 const MAX_HISTORY = 10;
+
+/* ---------- theme (dark/light) ---------- */
+function systemTheme() {
+  return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = theme === "light" ? "#f5f7fb" : "#0b1220";
+}
+function initTheme() {
+  applyTheme(localStorage.getItem(THEME_KEY) || systemTheme());
+}
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme(next);
+}
+initTheme();
+$("#btn-theme").addEventListener("click", toggleTheme);
 
 let currentPayload = null;
 let hideTimer = null;

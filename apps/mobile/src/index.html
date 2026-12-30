@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
@@ -8,54 +8,67 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- SCAN VIEW -->
-  <section id="view-scan" class="view active">
-    <div class="scan-wrap">
-      <div class="logo">
-        <span class="logo-mark">◧</span>
-        <h1>DevGo</h1>
-        <p class="tagline">Code locally. Preview anywhere.</p>
+  <!-- APP BAR -->
+  <header class="app-bar">
+    <div class="brand">
+      <span class="logo-mark">◧</span>
+      <span class="brand-name">DevGo</span>
+    </div>
+    <button id="btn-theme" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
+      <span class="ico-sun">☀</span><span class="ico-moon">🌙</span>
+    </button>
+  </header>
+
+  <main class="content">
+    <!-- SCAN VIEW -->
+    <section id="view-scan" class="view active">
+      <div class="scan-wrap">
+        <div class="hero-card">
+          <div class="hero-icon">▣</div>
+          <h1>Preview on your phone</h1>
+          <p class="tagline">Scan the QR from <code>devgo start</code> or paste a URL.</p>
+          <button id="btn-scan" class="btn btn-primary btn-lg">
+            <span class="ico">▣</span> Scan QR Code
+          </button>
+        </div>
+
+        <div class="divider"><span>or</span></div>
+
+        <div class="manual card">
+          <input id="manual-url" type="url" inputmode="url" placeholder="http://192.168.x.x:3000" autocomplete="off" />
+          <button id="btn-open" class="btn btn-ghost">Open</button>
+        </div>
+
+        <p id="scan-msg" class="msg" role="status"></p>
       </div>
 
-      <button id="btn-scan" class="btn btn-primary btn-lg">
-        <span class="ico">▣</span> Scan QR Code
-      </button>
-
-      <div class="divider"><span>or</span></div>
-
-      <div class="manual">
-        <input id="manual-url" type="url" inputmode="url" placeholder="http://192.168.x.x:3000" autocomplete="off" />
-        <button id="btn-open" class="btn btn-ghost">Open</button>
+      <div id="scan-overlay" class="scan-overlay hidden">
+        <div class="spinner"></div>
+        <p>Scanning…</p>
       </div>
+    </section>
 
-      <p id="scan-msg" class="msg" role="status"></p>
-    </div>
+    <!-- HISTORY VIEW -->
+    <section id="view-history" class="view">
+      <div class="bar">
+        <h2>Recent sessions</h2>
+        <button id="btn-clear" class="btn btn-ghost btn-sm">Clear</button>
+      </div>
+      <ul id="history-list" class="history"></ul>
+      <div id="history-empty" class="empty card">
+        <div class="empty-icon">🕘</div>
+        <p>No sessions yet.<br />Scan a QR to get started.</p>
+      </div>
+    </section>
+  </main>
 
-    <div id="scan-overlay" class="scan-overlay hidden">
-      <div class="spinner"></div>
-      <p>Scanning…</p>
-    </div>
-  </section>
-
-  <!-- HISTORY VIEW -->
-  <section id="view-history" class="view">
-    <header class="bar">
-      <h2>History</h2>
-      <button id="btn-clear" class="btn btn-ghost btn-sm">Clear</button>
-    </header>
-    <ul id="history-list" class="history"></ul>
-    <p id="history-empty" class="empty">No sessions yet. Scan a QR to get started.</p>
-  </section>
-
-  <!-- PREVIEW OVERLAY -->
+  <!-- PREVIEW OVERLAY (iframe fallback) -->
   <section id="view-preview" class="view preview-view">
     <iframe id="preview-frame" title="Preview" allow="clipboard-read; clipboard-write"></iframe>
-
     <div id="preview-error" class="error-banner hidden">
       <span id="preview-error-text">Cannot reach the preview server.</span>
       <button id="btn-retry" class="btn btn-ghost btn-sm">Retry</button>
     </div>
-
     <div id="control-bar" class="control-bar">
       <button id="ctl-back" class="ctl" title="Back">⟵</button>
       <button id="ctl-reload" class="ctl" title="Reload">⟳</button>
