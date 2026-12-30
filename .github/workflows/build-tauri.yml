@@ -32,19 +32,23 @@ jobs:
       - name: Install pnpm dependencies
         run: pnpm install --no-frozen-lockfile
 
-      - name: Build Tauri Android
-        run: pnpm --filter mobile tauri android build
+      - name: Build Tauri Android APK
+        run: pnpm --filter mobile tauri android build -- --apk
 
       - name: Find APK
         id: find_apk
         run: |
           APK_PATH=$(find apps/mobile -name "*.apk" | head -n 1)
+          echo "APK_PATH: $APK_PATH"
+          if [ -z "$APK_PATH" ]; then
+            echo "Error: APK not found!"
+            exit 1
+          fi
           echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
-          echo "Found APK: $APK_PATH"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: devgo-android-apk
           path: ${{ steps.find_apk.outputs.apk_path }}
-          if-no-files-found: warn
+          if-no-files-found: error
