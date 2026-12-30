@@ -71,17 +71,20 @@ jobs:
           cd apps/mobile
           npx tauri android init --ci
 
+      - name: Generate tauri.settings.gradle via cargo tauri build
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
+        run: |
+          cd apps/mobile/src-tauri
+          cargo tauri build --target aarch64-linux-android 2>&1 | tail -50
+
       - name: Build Tauri Android APK
         env:
           ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
           ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
         run: |
           cd apps/mobile
-          # First run cargo tauri build to generate tauri.settings.gradle
-          npx tauri android build --no-bundle 2>&1 | head -100 || true
-          # Check if tauri.settings.gradle was generated
-          ls -la src-tauri/gen/android/tauri.settings.gradle 2>/dev/null || echo "File not yet generated"
-          # Now run the full build
           npx tauri android build
 
       - name: Find APK
