@@ -8,8 +8,8 @@
     "9router": {
       "package": "@ai-sdk/openai-compatible",
       "settings": {
-        "baseURL": "http://127.0.0.1:20127/v1",
-        "apiKey": "sk-b3f925e4b98cac14-g7rmpg-5775f2c0"
+        "baseURL": "http://localhost:20128/v1",
+        "apiKey": "sk-ccba387f1b4d9e1e-na7u8l-8751df02"
       },
       "models": {
         "coding": {

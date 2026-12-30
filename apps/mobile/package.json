@@ -4,12 +4,14 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "tauri dev",
-    "build": "tauri build"
+    "build": "tauri build",
+    "build:apk": "tauri build --target aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.0.0"
+    "@tauri-apps/cli": "^2.0.0",
+    "@tauri-apps/plugin-opener": "^2.0.0"
   }
 }
