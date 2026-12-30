@@ -10,6 +10,8 @@ on:
 jobs:
   build-tauri:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -71,6 +73,11 @@ jobs:
           cd apps/mobile
           npx tauri android init --ci
 
+      - name: Use stable debug keystore (for update-in-place)
+        run: |
+          mkdir -p "$HOME/.android"
+          cp apps/mobile/src-tauri/debug.keystore "$HOME/.android/debug.keystore"
+
       - name: Build Tauri Android APK (debug, signed with debug key)
         env:
           ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
@@ -103,3 +110,12 @@ jobs:
           name: devgo-android-apk
           path: devgo.apk
           if-no-files-found: error
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0-build${{ github.run_number }}
+          name: DevGo v0.1.0 (build ${{ github.run_number }})
+          files: devgo.apk
+          prerelease: true
+          fail_on_unmatched_files: true
