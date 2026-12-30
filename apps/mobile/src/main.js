@@ -61,6 +61,19 @@ async function doScan() {
       setScanMsg("Scanner not available. Use manual input.", "error");
       return;
     }
+    // Ask for camera permission at runtime before opening the scanner.
+    try {
+      if (typeof scanner.checkPermissions === "function") {
+        const state = await scanner.checkPermissions();
+        if (state !== "granted" && typeof scanner.requestPermissions === "function") {
+          await scanner.requestPermissions();
+        }
+      } else if (typeof scanner.requestPermissions === "function") {
+        await scanner.requestPermissions();
+      }
+    } catch {
+      // proceed anyway; scan() will surface a clear error if denied
+    }
     const options = scanner.Format ? { formats: [scanner.Format.QRCode] } : {};
     const result = await scanner.scan(options);
     if (!result) return;
@@ -70,6 +83,8 @@ async function doScan() {
     const msg = String(err?.message ?? err);
     if (/cancel/i.test(msg)) {
       setScanMsg("Scan cancelled.");
+    } else if (/permission/i.test(msg)) {
+      setScanMsg("Camera permission denied. Allow it in settings, or use manual input below.", "error");
     } else {
       setScanMsg(`Scan failed: ${msg}`, "error");
     }
