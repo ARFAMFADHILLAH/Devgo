@@ -93,9 +93,14 @@ jobs:
           fi
           echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
 
+      - name: Rename APK to devgo.apk
+        run: |
+          cp "${{ steps.find_apk.outputs.apk_path }}" devgo.apk
+          ls -la devgo.apk
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: devgo-android-apk
-          path: ${{ steps.find_apk.outputs.apk_path }}
+          path: devgo.apk
           if-no-files-found: error
