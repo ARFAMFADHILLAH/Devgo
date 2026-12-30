@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/components/useColorScheme';
-import './global.css';
+import '../global.css';
 
 export {
   ErrorBoundary,
