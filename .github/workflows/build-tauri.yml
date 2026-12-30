@@ -30,7 +30,7 @@ jobs:
           run_install: false
 
       - name: Install pnpm dependencies
-        run: pnpm install
+        run: pnpm install --no-frozen-lockfile
 
       - name: Build Tauri Android
         run: pnpm --filter mobile tauri android build
