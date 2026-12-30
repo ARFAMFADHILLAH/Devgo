@@ -82,12 +82,12 @@ function detectFramework(cwd) {
             if (deps["sveltekit"] || deps["@sveltejs/kit"]) {
                 return { framework: "sveltekit", command: "npm", args: ["run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"], port: 5173 };
             }
-            if (scripts.start || scripts.dev) {
-                const script = scripts.dev || scripts.start;
+            if (scripts.dev || scripts.start) {
+                const name = scripts.dev ? "dev" : "start";
                 return {
                     framework: "node",
                     command: "npm",
-                    args: ["run", script.split(" ")[0], "--", ...script.split(" ").slice(1)],
+                    args: ["run", name],
                     port: 3000
                 };
             }

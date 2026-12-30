@@ -1,0 +1,9 @@
+{
+  "name": "hello-web",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Minimal web project for testing DevGo",
+  "scripts": {
+    "dev": "node server.js"
+  }
+}
