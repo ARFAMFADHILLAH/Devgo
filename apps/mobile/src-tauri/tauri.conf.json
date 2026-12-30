@@ -22,8 +22,7 @@
     "active": true,
     "targets": "all",
     "android": {
-      "minSdkVersion": 24,
-      "targetSdkVersion": 34
+      "minSdkVersion": 24
     }
   }
 }
