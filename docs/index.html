@@ -8,62 +8,82 @@
 <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="grid-overlay" aria-hidden="true"></div>
+
 <header class="nav">
   <div class="wrap nav-in">
     <span class="brand"><span class="mark">◧</span> DevGo</span>
     <nav>
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
-      <a href="https://github.com/ARFAMFADHILLAH/Devgo/releases">Download</a>
-      <a href="https://github.com/ARFAMFADHILLAH/Devgo">GitHub</a>
+      <a class="nav-cta" href="https://github.com/ARFAMFADHILLAH/Devgo/releases">Download</a>
     </nav>
   </div>
 </header>
 
 <section class="hero">
-  <div class="wrap">
-    <div class="badge">Open source · Android · iOS</div>
-    <h1>Code locally.<br /><span class="grad">Preview anywhere.</span></h1>
-    <p class="sub">Run <code>devgo start</code>, scan the QR, and see your web app on your phone instantly. No deployment, no ngrok account, no hassle.</p>
-    <div class="cta">
-      <a class="btn primary" href="https://github.com/ARFAMFADHILLAH/Devgo/releases">⬇ Download APK</a>
-      <a class="btn ghost" href="https://github.com/ARFAMFADHILLAH/Devgo">View on GitHub</a>
+  <div class="wrap hero-in">
+    <div class="hero-copy reveal">
+      <div class="badge"><span class="dot"></span> Open source · Android · iOS</div>
+      <h1>Code locally.<br /><span class="grad">Preview anywhere.</span></h1>
+      <p class="sub">Run <code>devgo start</code>, scan the QR, and see your web app on your phone instantly. No deployment, no ngrok account, no hassle.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/ARFAMFADHILLAH/Devgo/releases">⬇ Download APK</a>
+        <a class="btn ghost" href="https://github.com/ARFAMFADHILLAH/Devgo">View on GitHub</a>
+      </div>
     </div>
-    <pre class="term"><code>$ devgo start
-📦 Framework detected: laravel
-✅ Server is ready!
-📱 Scan this QR code with DevGo Mobile</code></pre>
+
+    <div class="hero-visual reveal">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="qr">
+            <div class="qr-grid"></div>
+            <div class="scanline"></div>
+          </div>
+          <p class="phone-cap">Scanning…</p>
+        </div>
+      </div>
+      <div class="term">
+        <div class="term-bar"><i></i><i></i><i></i></div>
+        <pre><code><span class="l1">$ devgo start</span>
+<span class="l2">📦 Framework detected: laravel</span>
+<span class="l3">✅ Server is ready!</span>
+<span class="l4">📱 Scan this QR with DevGo</span></code></pre>
+      </div>
+    </div>
   </div>
 </section>
 
 <section id="features" class="section">
   <div class="wrap">
-    <h2>Features</h2>
+    <h2 class="reveal">Why DevGo?</h2>
     <div class="grid">
-      <div class="card"><div class="ic">📱</div><h3>Phone preview</h3><p>View your web app on a real device through a native WebView.</p></div>
-      <div class="card"><div class="ic">🔳</div><h3>QR pairing</h3><p>Connect computer and phone by scanning a QR code in the terminal.</p></div>
-      <div class="card"><div class="ic">⚡</div><h3>LAN only</h3><p>Works over your Wi‑Fi. Your server is never exposed to the internet.</p></div>
-      <div class="card"><div class="ic">🧠</div><h3>Auto detect</h3><p>Laravel, Next.js, Nuxt, Vite, Astro, Remix, SvelteKit, Go, Python, PHP.</p></div>
-      <div class="card"><div class="ic">🔐</div><h3>Secure by default</h3><p>Short-lived tokens, session validation, strict WebView policy.</p></div>
-      <div class="card"><div class="ic">🌗</div><h3>Dark & light</h3><p>The mobile app follows your system theme with a manual toggle.</p></div>
+      <div class="card reveal"><div class="ic">📱</div><h3>Phone preview</h3><p>View your web app on a real device through a native WebView.</p></div>
+      <div class="card reveal"><div class="ic">🔳</div><h3>QR pairing</h3><p>Connect computer and phone by scanning a QR code in the terminal.</p></div>
+      <div class="card reveal"><div class="ic">⚡</div><h3>LAN only</h3><p>Works over your Wi‑Fi. Your server is never exposed to the internet.</p></div>
+      <div class="card reveal"><div class="ic">🧠</div><h3>Auto detect</h3><p>Laravel, Next.js, Nuxt, Vite, Astro, Remix, SvelteKit, Go, Python, PHP.</p></div>
+      <div class="card reveal"><div class="ic">🔐</div><h3>Secure by default</h3><p>Short-lived tokens, session validation, strict WebView policy.</p></div>
+      <div class="card reveal"><div class="ic">🌗</div><h3>Dark &amp; light</h3><p>The mobile app follows your system theme with a manual toggle.</p></div>
     </div>
   </div>
 </section>
 
 <section id="how" class="section alt">
   <div class="wrap">
-    <h2>How it works</h2>
+    <h2 class="reveal">How it works</h2>
     <ol class="steps">
-      <li><b>Start</b> — run <code>devgo start</code> in your project.</li>
-      <li><b>Detect</b> — DevGo finds your framework and boots the dev server.</li>
-      <li><b>Scan</b> — open the mobile app and scan the QR code.</li>
-      <li><b>Preview</b> — your app opens on the phone. Edit on the laptop, watch it update.</li>
+      <li class="reveal"><b>Start</b> — run <code>devgo start</code> in your project.</li>
+      <li class="reveal"><b>Detect</b> — DevGo finds your framework and boots the dev server.</li>
+      <li class="reveal"><b>Scan</b> — open the mobile app and scan the QR code.</li>
+      <li class="reveal"><b>Preview</b> — your app opens on the phone. Edit on the laptop, watch it update.</li>
     </ol>
   </div>
 </section>
 
 <section class="section">
-  <div class="wrap center">
+  <div class="wrap center reveal">
     <h2>Ready to try?</h2>
     <p class="sub">Grab the latest APK and pair your phone in seconds.</p>
     <a class="btn primary big" href="https://github.com/ARFAMFADHILLAH/Devgo/releases">Download for Android</a>
@@ -76,5 +96,12 @@
     <a href="https://github.com/ARFAMFADHILLAH/Devgo">github.com/ARFAMFADHILLAH/Devgo</a>
   </div>
 </footer>
+
+<script>
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+</script>
 </body>
 </html>
