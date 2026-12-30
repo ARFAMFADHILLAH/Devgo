@@ -73,6 +73,24 @@ jobs:
           cd apps/mobile
           npx tauri android init --ci
 
+      - name: Add barcode scanner capability (after init, before build)
+        run: |
+          mkdir -p apps/mobile/src-tauri/capabilities
+          cat > apps/mobile/src-tauri/capabilities/scanner.json <<'EOF'
+          {
+            "identifier": "scanner",
+            "description": "Barcode scanner permission",
+            "windows": ["main"],
+            "platforms": ["android", "iOS"],
+            "permissions": [
+              "barcode-scanner:allow-scan",
+              "barcode-scanner:allow-cancel",
+              "barcode-scanner:allow-request-permissions",
+              "barcode-scanner:allow-check-permissions"
+            ]
+          }
+          EOF
+
       - name: Use stable debug keystore (for update-in-place)
         run: |
           mkdir -p "$HOME/.android"
