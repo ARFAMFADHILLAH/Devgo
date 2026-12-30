@@ -73,7 +73,14 @@ jobs:
         env:
           ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
           ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
-        run: cd apps/mobile && npx tauri android init --ci
+        run: |
+          cd apps/mobile
+          npx tauri android init --ci
+          ls -la src-tauri/gen/android/
+          if [ ! -f "src-tauri/gen/android/tauri.settings.gradle" ]; then
+            echo "tauri.settings.gradle missing, trying to re-init..."
+            npx tauri android init --ci --force 2>/dev/null || true
+          fi
 
       - name: Build Tauri Android APK
         env:
