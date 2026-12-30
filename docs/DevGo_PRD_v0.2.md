@@ -1,8 +1,8 @@
 # DevGo — Product Requirements Document (PRD)
 
-**Versi:** 0.2.0  
-**Status:** Draft  
-**Tanggal:** 30 Desember 2026  
+**Versi:** 0.3.0  
+**Status:** Active (implementation in progress)  
+**Tanggal:** 30 Desember 2026 (rev. 30 Desember 2026)  
 **Tagline:** *Code locally. Preview anywhere.*
 
 ## 1. Ringkasan Produk
@@ -290,11 +290,11 @@ Dashboard dan cloud service tidak termasuk MVP. Struktur dapat diperluas setelah
 - Pengujian Windows, Linux, dan macOS.
 
 ### Phase 2 — Mobile MVP
-- Bootstrap Expo + React Native.
-- QR scanner dan validasi payload.
-- WebView.
+- Bootstrap **Tauri v2 (Rust + WebView)** — *teknologi final, menggantikan rencana awal Expo/React Native.*
+- QR scanner (plugin `tauri-plugin-barcode-scanner`) dan validasi payload.
+- WebView preview.
 - Error, loading, reconnect, dan close session.
-- Pengujian Android dan iOS pada perangkat fisik.
+- Pengujian Android pada perangkat fisik; iOS masih menunggu build & perangkat uji.
 
 ### Phase 3 — Developer Experience
 - Live reload/reconnect yang andal.
@@ -315,7 +315,26 @@ Dashboard dan cloud service tidak termasuk MVP. Struktur dapat diperluas setelah
 - Network diagnostics.
 - Pengelolaan sesi yang lebih lengkap.
 
+### Phase 6 — Release & Distribution
+- CI build APK (debug, signed dengan stable key) via GitHub Actions.
+- Distribusi APK melalui **GitHub Releases** (update-in-place tanpa uninstall).
+- Animasi UI yang ringan dan user-friendly (CSS-first).
+- Publikasi `@devgo/cli` ke npm dan submission Google Play / App Store (masih rencana).
+
 Urutan roadmap dapat berubah berdasarkan hasil pengujian dan masukan developer.
+
+## 14.1 Status Implementasi (rev. 0.3.0)
+
+| Phase | Status | Catatan |
+|---|---|---|
+| 1 — CLI + LAN Preview | ✅ Selesai | start/attach, deteksi framework, health check, QR, network discovery |
+| 2 — Mobile MVP | ✅ Selesai (Android) | Tauri v2, QR scanner, WebView, history, kontrol. iOS belum diuji |
+| 3 — Developer Experience | ⚠️ Sebagian | history + reconnect ada; diagnostics mobile & live-reload andal belum |
+| 4 — Remote Preview | ✅ Selesai | tunnel ngrok/localtunnel/custom, token, expiry |
+| 5 — Advanced Features | ❌ Belum | multi-session, viewport, network diagnostics |
+| 6 — Release & Distribution | ⚠️ Sebagian | GitHub Releases + signing ada; npm publish & store belum |
+
+**Belum dijalankan / terbuka:** automated tests (unit/integration), build & uji iOS, multi-session, viewport settings, publikasi npm & store.
 
 ## 15. Kriteria Keberhasilan MVP
 
@@ -377,9 +396,9 @@ pnpm --filter @devgo/cli build
 Nama package `@devgo/cli` merupakan target penamaan dan belum berarti package sudah dipublikasikan.
 
 ### Mobile
-- Android: distribusi melalui build Android dan, setelah siap, Google Play.
+- Android: distribusi melalui build APK (GitHub Actions + GitHub Releases) dan, setelah siap, Google Play.
 - iOS: distribusi melalui build iOS dan, setelah siap, App Store.
-- Pengembangan awal menggunakan Expo development builds untuk menguji integrasi native yang diperlukan.
+- Aplikasi dibangun dengan **Tauri v2 (Rust + WebView)**; pengembangan lokal menggunakan `tauri android dev/build`.
 
 ## 19. Metrik Produk
 

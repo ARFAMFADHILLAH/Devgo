@@ -50,8 +50,11 @@ function setScanMsg(text, type = "") {
   scanMsg.className = `msg ${type}`;
 }
 
+const scanOverlay = $("#scan-overlay");
+
 async function doScan() {
   setScanMsg("Opening camera...");
+  scanOverlay.classList.remove("hidden");
   try {
     const scanner = window.__TAURI__?.barcodeScanner;
     if (!scanner) {
@@ -70,6 +73,8 @@ async function doScan() {
     } else {
       setScanMsg(`Scan failed: ${msg}`, "error");
     }
+  } finally {
+    scanOverlay.classList.add("hidden");
   }
 }
 

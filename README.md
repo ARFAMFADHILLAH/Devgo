@@ -191,9 +191,12 @@ npm link
 ### 3. Jalankan Mobile App
 ```bash
 cd apps/mobile
-npm install
-npx expo start
+pnpm install
+pnpm dev        # tauri dev (desktop)
+pnpm build      # tauri build
 ```
+
+> Build Android APK dilakukan lewat GitHub Actions (lihat `.github/workflows/build-tauri.yml`).
 
 ---
 
@@ -281,18 +284,17 @@ Output `devgo.config.json` template:
 | **History** | Riwayat 10 sesi terakhir (persist via AsyncStorage), expandable list dengan timestamp & hostname, delete individual/clear all |
 
 ### Build Android APK (via GitHub Actions)
-Workflow: `.github/workflows/build-apk.yml`
+Workflow: `.github/workflows/build-tauri.yml`
 
-```yaml
-# Trigger: push ke main, PR, atau manual
-# Build: EAS Build --platform android --profile preview
-# Artifact: devgo-android-apk (downloadable dari Actions tab)
+```text
+Trigger : push ke main/master, PR, atau manual
+Build   : tauri android build --debug --apk (universal, signed debug key stabil)
+Output  : devgo.apk → artifact + GitHub Releases
 ```
 
-**Setup:**
-1. `eas login` → copy token
-2. Repo Settings → Secrets → `EXPO_TOKEN` = token tadi
-3. Push ke main → APK tersedia di Actions artifacts
+**Update tanpa uninstall:** APK selalu ditandatangani dengan `src-tauri/debug.keystore` yang sama, jadi install APK baru langsung menimpa versi lama.
+
+**Download:** tab **Actions** → run terbaru → artifact `devgo-android-apk`, atau halaman **Releases**.
 
 ---
 
@@ -364,9 +366,9 @@ Letakkan di root project:
 3. Daftarkan di `getTunnelProvider()`
 
 ### Mobile UI Changes
-- NativeWind (Tailwind) untuk styling: edit `tailwind.config.js` + className di komponen
-- Reanimated untuk animasi: gunakan `useSharedValue`, `useAnimatedStyle`, `withTiming`
-- TypeScript strict mode enabled
+- UI vanilla HTML/CSS/JS di `apps/mobile/src` (tanpa framework berat).
+- Styling di `styles.css`; animasi **CSS-only** (view transition, pulse, spinner, stagger) — ringan & hormati `prefers-reduced-motion`.
+- QR scanner memakai plugin resmi `@tauri-apps/plugin-barcode-scanner` via `window.__TAURI__.barcodeScanner`.
 
 ### Testing
 ```bash
@@ -406,7 +408,7 @@ cd apps/mobile && npx @expo/agent-cli lint
 | **Phase 3** — Developer Experience | ✅ **Done** | Reconnect, history, diagnostics, extended framework support |
 | **Phase 4** — Remote Preview | ✅ **Done** | ngrok/localtunnel integration, token auth, expiry, revocation |
 | **Phase 5** — Advanced Features | 🔄 Planned | Multi-session, device preview, network diagnostics, viewport settings |
-| **Phase 6** — Public Release | 🔄 Planned | Docs, automated tests, CI/CD, npm publish, App Store/Play Store |
+| **Phase 6** — Release & Distribution | 🔄 Partial | CI + GitHub Releases + stable signing ✅; npm publish & store ⏳ |
 
 ---
 

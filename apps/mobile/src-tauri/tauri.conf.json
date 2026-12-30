@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "identifier": "com.devgo.mobile",
   "build": {
-    "frontendDist": "../src",
-    "withGlobalTauri": true
+    "frontendDist": "../src"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
         "title": "DevGo",
