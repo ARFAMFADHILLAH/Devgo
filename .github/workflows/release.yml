@@ -76,17 +76,19 @@ jobs:
         run: |
           cd apps/mobile
           npx tauri android init --ci
-          ls -la src-tauri/gen/android/
-          if [ ! -f "src-tauri/gen/android/tauri.settings.gradle" ]; then
-            echo "tauri.settings.gradle missing, trying to re-init..."
-            npx tauri android init --ci --force 2>/dev/null || true
-          fi
 
       - name: Build Tauri Android APK
         env:
           ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
           ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
-        run: cd apps/mobile && npx tauri android build
+        run: |
+          cd apps/mobile
+          # First run cargo tauri build to generate tauri.settings.gradle
+          cargo tauri build --target aarch64-linux-android 2>&1 | head -50 || true
+          # Check if tauri.settings.gradle was generated
+          ls -la src-tauri/gen/android/tauri.settings.gradle 2>/dev/null || echo "File not yet generated"
+          # Now run the full build
+          npx tauri android build
 
       - name: Find APK
         id: find_apk
